@@ -1,3 +1,11 @@
 onlyBuiltDependencies:
   - '@nestjs/core'
   - esbuild
+
+# eslint-plugin-sonarjs 3.x pins minimatch 9.0.5 exactly, which is inside the
+# minimatch ReDoS advisories fixed in 9.0.7; a re-resolve alone can't lift it.
+# vitest 4.1 accepts vite 8, whose rolldown parser rejects the TypeScript
+# decorators the specs use; keep it on the patched vite 7 line it ran on.
+overrides:
+  'eslint-plugin-sonarjs>minimatch': ^9.0.7
+  'vitest>vite': ^7.3.8

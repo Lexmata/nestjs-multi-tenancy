@@ -693,7 +693,7 @@ describe('TenantMiddleware', () => {
       createMiddleware({
         extractionStrategy: 'header',
       });
-      mockRequest.headers = { 'x-tenant-id': ['tenant-1', 'tenant-2'] as any };
+      mockRequest.headers = { 'x-tenant-id': ['tenant-1', 'tenant-2'] };
 
       await middleware.use(mockRequest as Request, mockResponse as Response, mockNext);
 
