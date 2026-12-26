@@ -25,14 +25,7 @@ export interface Tenant {
  * Strategy for extracting tenant identifier from requests
  */
 export type TenantExtractionStrategy =
-  | 'bearer'
-  | 'cookie'
-  | 'custom'
-  | 'header'
-  | 'jwt'
-  | 'path'
-  | 'query'
-  | 'subdomain';
+  'bearer' | 'cookie' | 'custom' | 'header' | 'jwt' | 'path' | 'query' | 'subdomain';
 
 /**
  * Function type for custom tenant extraction
