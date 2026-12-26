@@ -10,14 +10,16 @@
     "start:prod": "node dist/main"
   },
   "dependencies": {
+    "@apollo/server": "^5.5.1",
     "@apollo/subgraph": "^2.9.0",
+    "@as-integrations/express5": "^1.1.2",
     "@lexmata/nestjs-multi-tenant": "workspace:*",
-    "@nestjs/apollo": "^12.2.0",
+    "@nestjs/apollo": "^13.4.0",
     "@nestjs/common": "^11.0.0",
     "@nestjs/core": "^11.0.0",
-    "@nestjs/graphql": "^12.2.0",
+    "@nestjs/graphql": "^13.4.0",
     "@nestjs/platform-express": "^11.0.0",
-    "graphql": "^16.9.0",
+    "graphql": "^16.11.0",
     "reflect-metadata": "^0.2.0",
     "rxjs": "^7.8.0"
   },
