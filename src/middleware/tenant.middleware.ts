@@ -565,7 +565,7 @@ export class TenantMiddleware implements NestMiddleware {
     strategy: TenantExtractionStrategy,
   ): TenantEventContext {
     return {
-      request: req as unknown as globalThis.Request,
+      request: req,
       strategy,
       path: this.getRequestPath(req),
     };
