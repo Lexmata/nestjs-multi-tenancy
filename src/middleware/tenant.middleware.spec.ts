@@ -677,12 +677,16 @@ describe('TenantMiddleware', () => {
       expect(mockNext).toHaveBeenCalled();
     });
 
-    it('should return null when path has insufficient segments', async () => {
+    it.each([
+      ['should return null when path has insufficient segments', 5, '/api/users'],
+      ['should handle path with empty segments', 0, '///tenant-123///api'],
+      ['should handle root path for path extraction', 0, '/'],
+    ])('%s', async (_name, tenantPathIndex, path) => {
       createMiddleware({
         extractionStrategy: 'path',
-        tenantPathIndex: 5, // Path doesn't have 6 segments
+        tenantPathIndex,
       });
-      mockRequest.path = '/api/users';
+      mockRequest.path = path;
 
       await middleware.use(mockRequest as Request, mockResponse as Response, mockNext);
 
@@ -769,30 +773,6 @@ describe('TenantMiddleware', () => {
       await middleware.use(mockRequest as Request, mockResponse as Response, mockNext);
 
       expect(customExtractor).toHaveBeenCalled();
-      expect(mockNext).toHaveBeenCalled();
-    });
-
-    it('should handle path with empty segments', async () => {
-      createMiddleware({
-        extractionStrategy: 'path',
-        tenantPathIndex: 0,
-      });
-      mockRequest.path = '///tenant-123///api';
-
-      await middleware.use(mockRequest as Request, mockResponse as Response, mockNext);
-
-      expect(mockNext).toHaveBeenCalled();
-    });
-
-    it('should handle root path for path extraction', async () => {
-      createMiddleware({
-        extractionStrategy: 'path',
-        tenantPathIndex: 0,
-      });
-      mockRequest.path = '/';
-
-      await middleware.use(mockRequest as Request, mockResponse as Response, mockNext);
-
       expect(mockNext).toHaveBeenCalled();
     });
 
@@ -1990,52 +1970,18 @@ describe('TenantMiddleware', () => {
   });
 
   describe('JWT edge cases', () => {
-    it('should handle empty token after Bearer prefix', async () => {
+    it.each([
+      ['should handle empty token after Bearer prefix', 'Bearer '],
+      ['should handle Bearer with only whitespace', 'Bearer    '],
+      ['should handle malformed JWT with wrong number of parts', 'Bearer header.payload'],
+      ['should handle JWT with invalid base64 payload', 'Bearer header.!!!invalid!!!.signature'],
+    ])('%s', async (_name, authorization) => {
       createMiddleware({
         extractionStrategy: 'jwt',
         jwtTenantClaim: 'tenantId',
       });
 
-      mockRequest.headers = { authorization: 'Bearer ' };
-
-      await middleware.use(mockRequest as Request, mockResponse as Response, mockNext);
-
-      expect(mockNext).toHaveBeenCalled();
-    });
-
-    it('should handle Bearer with only whitespace', async () => {
-      createMiddleware({
-        extractionStrategy: 'jwt',
-        jwtTenantClaim: 'tenantId',
-      });
-
-      mockRequest.headers = { authorization: 'Bearer    ' };
-
-      await middleware.use(mockRequest as Request, mockResponse as Response, mockNext);
-
-      expect(mockNext).toHaveBeenCalled();
-    });
-
-    it('should handle malformed JWT with wrong number of parts', async () => {
-      createMiddleware({
-        extractionStrategy: 'jwt',
-        jwtTenantClaim: 'tenantId',
-      });
-
-      mockRequest.headers = { authorization: 'Bearer header.payload' }; // Missing signature
-
-      await middleware.use(mockRequest as Request, mockResponse as Response, mockNext);
-
-      expect(mockNext).toHaveBeenCalled();
-    });
-
-    it('should handle JWT with invalid base64 payload', async () => {
-      createMiddleware({
-        extractionStrategy: 'jwt',
-        jwtTenantClaim: 'tenantId',
-      });
-
-      mockRequest.headers = { authorization: 'Bearer header.!!!invalid!!!.signature' };
+      mockRequest.headers = { authorization };
 
       await middleware.use(mockRequest as Request, mockResponse as Response, mockNext);
 

@@ -432,7 +432,19 @@ describe('Multi-Tenant E2E Tests', () => {
   });
 
   describe('Cookie Extraction Strategy', () => {
-    it('should extract tenant from cookie', async () => {
+    it.each([
+      ['should extract tenant from cookie', 'tenant_id=cookie-tenant', 'cookie-tenant'],
+      [
+        'should handle multiple cookies',
+        'session=abc123; tenant_id=multi-cookie-tenant; other=value',
+        'multi-cookie-tenant',
+      ],
+      [
+        'should handle cookie with equals sign in value',
+        'tenant_id=tenant=with=equals',
+        'tenant=with=equals',
+      ],
+    ])('%s', async (_name, cookie, id) => {
       app = await createTestApp({
         extractionStrategy: 'cookie',
         tenantCookie: 'tenant_id',
@@ -440,10 +452,10 @@ describe('Multi-Tenant E2E Tests', () => {
 
       const response = await request(app.getHttpServer())
         .get('/api/tenant')
-        .set('Cookie', 'tenant_id=cookie-tenant')
+        .set('Cookie', cookie)
         .expect(200);
 
-      expect(response.body).toEqual({ tenant: { id: 'cookie-tenant' } });
+      expect(response.body).toEqual({ tenant: { id } });
     });
 
     it('should use default cookie name', async () => {
@@ -460,20 +472,6 @@ describe('Multi-Tenant E2E Tests', () => {
       expect(response.body).toEqual({ tenant: { id: 'default-cookie-tenant' } });
     });
 
-    it('should handle multiple cookies', async () => {
-      app = await createTestApp({
-        extractionStrategy: 'cookie',
-        tenantCookie: 'tenant_id',
-      });
-
-      const response = await request(app.getHttpServer())
-        .get('/api/tenant')
-        .set('Cookie', 'session=abc123; tenant_id=multi-cookie-tenant; other=value')
-        .expect(200);
-
-      expect(response.body).toEqual({ tenant: { id: 'multi-cookie-tenant' } });
-    });
-
     it('should return empty when cookie missing', async () => {
       app = await createTestApp({
         extractionStrategy: 'cookie',
@@ -486,20 +484,6 @@ describe('Multi-Tenant E2E Tests', () => {
         .expect(200);
 
       expect(response.body).toEqual({});
-    });
-
-    it('should handle cookie with equals sign in value', async () => {
-      app = await createTestApp({
-        extractionStrategy: 'cookie',
-        tenantCookie: 'tenant_id',
-      });
-
-      const response = await request(app.getHttpServer())
-        .get('/api/tenant')
-        .set('Cookie', 'tenant_id=tenant=with=equals')
-        .expect(200);
-
-      expect(response.body).toEqual({ tenant: { id: 'tenant=with=equals' } });
     });
   });
 
